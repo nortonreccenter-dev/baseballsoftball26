@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track & Field Registration</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;margin:0}
+main{max-width:900px;margin:auto;padding:20px}
+.card{background:white;border-radius:10px;padding:20px;margin-bottom:20px}
+label{display:block;margin-top:10px;font-weight:bold}
+input,select,textarea{width:100%;padding:8px;margin-top:4px;box-sizing:border-box}
+button{padding:12px 16px;border:none;background:#111;color:white;border-radius:6px;margin-top:15px;cursor:pointer}
+button.secondary{background:#e5e7eb;color:#111}
+.small{font-size:12px;color:#555}
+.hide{display:none}
+.notice{background:#f8fafc;border-left:4px solid #111;padding:12px;border-radius:6px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1 1 280px}
+.status{margin-top:16px}
+.ok{color:#166534}
+.error{color:#b91c1c}
+.payment-links a{display:inline-block;margin-right:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Youth Track Registration</h1>
+
+<div class="card notice">
+  <h2 style="margin-top:0;">Payment Instructions</h2>
+  <p><strong>Choose the correct payment option, open the Square link, complete payment, then return here and submit the registration.</strong></p>
+  <div class="payment-links">
+    <a href="https://square.link/u/IxZt7dsT" target="_blank" rel="noopener noreferrer"><button type="button">$5 for Norton County Residents</button></a>
+    <a href="https://square.link/u/kmpovxye" target="_blank" rel="noopener noreferrer"><button type="button">$20 for Out of County</button></a>
+  </div>
+  <p class="small">After paying in Square, come back to this form and finish the registration submission below.</p>
+</div>
+
+<form id="entryForm">
+
+<div class="card">
+<h2>Participant</h2>
+
+<div class="row">
+  <div class="col">
+    <label for="firstName">First Name</label>
+    <input id="firstName" required>
+  </div>
+  <div class="col">
+    <label for="lastName">Last Name</label>
+    <input id="lastName" required>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col">
+    <label for="grade">Grade</label>
+    <select id="grade" required>
+      <option value="">Select</option>
+      <option>K</option>
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+      <option>6</option>
+    </select>
+  </div>
+  <div class="col">
+    <label for="age">Age on May 1</label>
+    <input id="age" type="number" required>
+  </div>
+  <div class="col">
+    <label for="phone">Phone</label>
+    <input id="phone" required>
+  </div>
+</div>
+</div>
+
+<div class="card">
+<h2>Events (max 3)</h2>
+<div>
+<input type="checkbox" class="event" value="50m"> 50m<br>
+<input type="checkbox" class="event" value="100m"> 100m<br>
+<input type="checkbox" class="event" value="200m"> 200m<br>
+<input type="checkbox" class="event" value="400m"> 400m<br>
+<input type="checkbox" class="event" value="Long Jump"> Long Jump<br>
+<input type="checkbox" class="event" value="Softball Throw"> Softball Throw<br>
+<input type="checkbox" class="event" value="4x100 Relay" id="relay"> 4x100 Relay<br>
+</div>
+<p class="small" id="eventHelp">Select up to 3 events.</p>
+</div>
+
+<div class="card hide" id="relayBox">
+<h2>Relay Team</h2>
+<p class="small">If relay is selected, enter the other runners.</p>
+
+<label for="relay2">Runner #2</label>
+<input id="relay2">
+
+<label for="relay3">Runner #3</label>
+<input id="relay3">
+
+<label for="relay4">Runner #4</label>
+<input id="relay4">
+</div>
+
+<div class="card">
+<h2>Participant Type & Payment</h2>
+
+<label for="feeType">Participant Type</label>
+<select id="feeType" required>
+<option value="">Select</option>
+<option value="5">Norton County Resident ($5)</option>
+<option value="20">Out of County Participant ($20)</option>
+</select>
+
+<label for="paymentMethod">Payment Method</label>
+<select id="paymentMethod" required>
+<option value="">Select</option>
+<option value="square">Paid with Square</option>
+<option value="inperson">Pay in Person</option>
+</select>
+
+<p class="small">If paying online, complete the Square payment first, then return here and submit this form.</p>
+</div>
+
+<div class="card">
+<h2>Parent Agreement</h2>
+
+<label for="parentName">Parent Name</label>
+<input id="parentName" required>
+
+<label style="margin-top:12px;">
+<input type="checkbox" id="agree" required style="width:auto;margin-right:8px;"> I agree to the waiver
+</label>
+
+<button type="submit">Submit Registration</button>
+</div>
+
+</form>
+
+<div id="status" class="status"></div>
+
+</main>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUoQyAxV19Kt-CarrZe_Hf59Dh0h3RDJw9VNUz86KhcViVDJbJR2xKnG8qfiiECE66Zw/exec";
+const SQUARE_5 = "https://square.link/u/IxZt7dsT";
+const SQUARE_20 = "https://square.link/u/kmpovxye";
+
+const events = document.querySelectorAll(".event");
+const eventHelp = document.getElementById("eventHelp");
+const relayBox = document.getElementById("relayBox");
+
+function updateEventsUI(changedBox){
+  const checked = document.querySelectorAll(".event:checked");
+
+  if (checked.length > 3 && changedBox) {
+    changedBox.checked = false;
+    alert("Only 3 events allowed");
+  }
+
+  const currentChecked = document.querySelectorAll(".event:checked").length;
+  eventHelp.textContent = currentChecked >= 3 ? "Maximum of 3 events selected." : "Select up to 3 events.";
+
+  relayBox.classList.toggle("hide", !document.getElementById("relay").checked);
+}
+
+events.forEach(e => {
+  e.addEventListener("change", () => updateEventsUI(e));
+});
+
+function showStatus(message, cls){
+  const el = document.getElementById("status");
+  el.className = "status " + (cls || "");
+  el.innerHTML = message;
+}
+
+document.getElementById("entryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const selected = [...document.querySelectorAll(".event:checked")].map(e => e.value);
+
+  if (selected.length === 0) {
+    alert("Please select at least one event.");
+    return;
+  }
+
+  if (selected.includes("4x100 Relay")) {
+    if (!relay2.value || !relay3.value || !relay4.value) {
+      alert("Relay requires runners 2-4.");
+      return;
+    }
+  }
+
+  if (!firstName.value || !lastName.value || !grade.value || !age.value || !phone.value || !feeType.value || !paymentMethod.value || !parentName.value || !agree.checked) {
+    alert("Please complete all required fields.");
+    return;
+  }
+
+  if (paymentMethod.value === "square") {
+    const expectedLink = feeType.value === "5" ? SQUARE_5 : SQUARE_20;
+    const feeLabel = feeType.value === "5" ? "$5 for Norton County Residents" : "$20 for Out of County";
+    const proceed = confirm("Choose the correct payment option, open the Square link, complete payment, then return here and submit the registration. Click OK if you already paid using " + feeLabel + ". Click Cancel to open the payment link now.");
+    if (!proceed) {
+      window.open(expectedLink, "_blank");
+      return;
+    }
+  }
+
+  const data = {
+    firstName: firstName.value,
+    lastName: lastName.value,
+    grade: grade.value,
+    age: age.value,
+    phone: phone.value,
+    events: selected,
+    relay2: relay2.value,
+    relay3: relay3.value,
+    relay4: relay4.value,
+    fee: feeType.value,
+    paymentMethod: paymentMethod.value,
+    parentName: parentName.value
+  };
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: {"Content-Type":"text/plain"},
+      body: JSON.stringify(data)
+    });
+
+    showStatus("<b>Registration Submitted</b><br>Your information has been sent successfully.", "ok");
+    document.getElementById("entryForm").reset();
+    relayBox.classList.add("hide");
+    eventHelp.textContent = "Select up to 3 events.";
+  } catch (err) {
+    showStatus("<b>Submission failed.</b> Please try again.", "error");
+  }
+});
+
+updateEventsUI();
+</script>
+
+</body>
+</html>
